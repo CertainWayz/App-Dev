@@ -1,0 +1,6 @@
+{
+  "name": "WalkerEntNet",
+  "description": "WalkerEntNet web portal, blog reader, real-time synced messaging, and cloud vault for walkerentnet.com and walkerentnet.blog.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

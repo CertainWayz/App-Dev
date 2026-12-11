@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">WalkerEntNet</string>
+    <string name="auth_headline">WalkerEntNet Hub</string>
+    <string name="auth_subheadline">Unified web portals, real-time synced messages, and encrypted vault access for walkerentnet.com and walkerentnet.blog.</string>
+    <string name="auth_sign_in_button">Sign in with Google</string>
+    <string name="auth_feature_portals">Live Portals: walkerentnet.com &amp; walkerentnet.blog</string>
+    <string name="auth_feature_sync">Real-time Firestore sync with offline-first cache</string>
+    <string name="auth_feature_alerts">Instant message alerts &amp; secure cloud vault</string>
+    <string name="nav_portals">Portals</string>
+    <string name="nav_messages">Messages</string>
+    <string name="nav_vault">Vault</string>
+    <string name="nav_sync">Sync</string>
+    <string name="portal_main_label">walkerentnet.com</string>
+    <string name="portal_blog_label">walkerentnet.blog</string>
+    <string name="status_online_synced">Cloud Synced</string>
+    <string name="status_offline_cached">Offline Cache</string>
+    <string name="status_pending_sync">Pending Sync</string>
+    <string name="notifications_banner_title">Enable Instant Message Alerts</string>
+    <string name="notifications_banner_desc">Allow Android notifications to alert you immediately when new synced messages arrive.</string>
+    <string name="notifications_enable_cta">Allow Alerts</string>
+    <string name="vault_empty_title">Your Cloud Vault is Ready</string>
+    <string name="vault_empty_desc">Pick photos, documents, or create synced config notes for walkerentnet.com and walkerentnet.blog.</string>
+    <string name="sign_out">Sign Out</string>
+</resources>

@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unspecified paths by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+             data.notificationsEnabled is bool &&
+             data.preferredPortal in ['MAIN_SITE', 'BLOG_SITE'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPortalBookmark(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.url is string && data.url.size() >= 1 && data.url.size() <= 500 &&
+             data.portalType in ['MAIN_SITE', 'BLOG_SITE'] &&
+             (!('note' in data) || (data.note is string && data.note.size() <= 500)) &&
+             data.pinned is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSyncedMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+             data.channel in ['MAIN_SITE', 'BLOG_SITE', 'GENERAL'] &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 2000 &&
+             data.readFlag is bool &&
+             data.priority in ['NORMAL', 'URGENT'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidVaultItem(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.siteTarget in ['MAIN_SITE', 'BLOG_SITE', 'SHARED'] &&
+             data.category in ['MEDIA', 'DOCUMENT', 'CONFIG', 'BACKUP'] &&
+             data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 120 &&
+             data.sizeBytes is int && data.sizeBytes >= 0 && data.sizeBytes <= 1073741824 &&
+             data.checksumSha256 is string && data.checksumSha256.size() <= 128 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             (!('inlinePreview' in data) || (data.inlinePreview is string && data.inlinePreview.size() <= 60000)) &&
+             data.encryptedFlag is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'notificationsEnabled', 'preferredPortal', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'notificationsEnabled', 'preferredPortal', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'notificationsEnabled', 'preferredPortal', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(bookmarkId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'url', 'portalType', 'pinned', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'url', 'portalType', 'note', 'pinned', 'createdAt', 'updatedAt']) &&
+                         isValidPortalBookmark(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(bookmarkId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidPortalBookmark(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'portalType', 'note', 'pinned', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'senderName', 'channel', 'body', 'readFlag', 'priority', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'senderName', 'channel', 'body', 'readFlag', 'priority', 'createdAt', 'updatedAt']) &&
+                         isValidSyncedMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().senderName == existing().senderName &&
+                         incoming().channel == existing().channel &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidSyncedMessage(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['body', 'readFlag', 'priority', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(messageId);
+      }
+
+      match /vaultItems/{itemId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(itemId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'siteTarget', 'category', 'mimeType', 'sizeBytes', 'checksumSha256', 'notes', 'encryptedFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'siteTarget', 'category', 'mimeType', 'sizeBytes', 'checksumSha256', 'notes', 'inlinePreview', 'encryptedFlag', 'createdAt', 'updatedAt']) &&
+                         isValidVaultItem(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(itemId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().mimeType == existing().mimeType &&
+                         incoming().sizeBytes == existing().sizeBytes &&
+                         incoming().checksumSha256 == existing().checksumSha256 &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidVaultItem(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'siteTarget', 'category', 'notes', 'encryptedFlag', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(itemId);
+      }
+    }
+  }
+}

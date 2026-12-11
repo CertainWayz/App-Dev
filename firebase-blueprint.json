@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated WalkerEntNet user profile and sync/notification preferences",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name"
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address (optional, owner-only)"
+        },
+        "notificationsEnabled": {
+          "type": "boolean",
+          "description": "Whether instant local message notifications are enabled"
+        },
+        "preferredPortal": {
+          "type": "string",
+          "enum": ["MAIN_SITE", "BLOG_SITE"],
+          "description": "Default web portal on launch"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "notificationsEnabled",
+        "preferredPortal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortalBookmark": {
+      "title": "PortalBookmark",
+      "description": "Saved page or link from walkerentnet.com or walkerentnet.blog",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Page or bookmark title"
+        },
+        "url": {
+          "type": "string",
+          "description": "Target URL on walkerentnet.com or walkerentnet.blog"
+        },
+        "portalType": {
+          "type": "string",
+          "enum": ["MAIN_SITE", "BLOG_SITE"],
+          "description": "Originating WalkerEntNet web property"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional offline annotation"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Whether the bookmark is pinned to quick access"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "url",
+        "portalType",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedMessage": {
+      "title": "SyncedMessage",
+      "description": "Real-time synced message or dispatch alert for WalkerEntNet portals",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Display name of message sender or channel source"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["MAIN_SITE", "BLOG_SITE", "GENERAL"],
+          "description": "Target portal channel"
+        },
+        "body": {
+          "type": "string",
+          "description": "Message text content"
+        },
+        "readFlag": {
+          "type": "boolean",
+          "description": "Whether the message has been marked read"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["NORMAL", "URGENT"],
+          "description": "Alert priority level"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "senderName",
+        "channel",
+        "body",
+        "readFlag",
+        "priority",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "Secure cloud vault file record synced across devices for walkerentnet.com and walkerentnet.blog",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID"
+        },
+        "title": {
+          "type": "string",
+          "description": "Asset or file title"
+        },
+        "siteTarget": {
+          "type": "string",
+          "enum": ["MAIN_SITE", "BLOG_SITE", "SHARED"],
+          "description": "Associated website target"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["MEDIA", "DOCUMENT", "CONFIG", "BACKUP"],
+          "description": "Vault asset classification"
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the stored asset"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "File size in bytes"
+        },
+        "checksumSha256": {
+          "type": "string",
+          "description": "SHA-256 integrity digest"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Description or deployment notes"
+        },
+        "inlinePreview": {
+          "type": "string",
+          "description": "Optional synced text snippet or compact preview"
+        },
+        "encryptedFlag": {
+          "type": "boolean",
+          "description": "Whether the vault record is marked protected/locked"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "siteTarget",
+        "category",
+        "mimeType",
+        "sizeBytes",
+        "checksumSha256",
+        "notes",
+        "encryptedFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profile and sync settings document"
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/PortalBookmark" },
+      "description": "Per-user synced bookmarks for walkerentnet.com and walkerentnet.blog"
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SyncedMessage" },
+      "description": "Per-user real-time synced messages and instant alert feed"
+    },
+    "/users/{userId}/vaultItems/{itemId}": {
+      "schema": { "$ref": "#/entities/VaultItem" },
+      "description": "Per-user secure cloud vault items for walkerentnet.com and walkerentnet.blog"
+    }
+  }
+}
