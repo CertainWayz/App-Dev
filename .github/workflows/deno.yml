@@ -63,4 +63,14 @@ jobs:
 ├── .gitignore
 ├── requirements.txt
 └── README.md                     # Architecture overview and setup steps
+chore: initialize agent workflow repository structure
+
+- Add directory layout for agents, tools, workflows, and prompts
+- Include .gitignore, .env.example, and starter README
+feat: add orchestrator and research agent workflow
+
+- Implement supervisor routing logic in agents/orchestrator.py
+- Configure sequential execution pipeline and shared state schema
+feat(tools): add MCP server definitions and custom API tools
+refactor(prompts): update orchestrator system prompt v1
 
