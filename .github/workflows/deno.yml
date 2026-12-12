@@ -41,7 +41,7 @@ jobs:
       - name: Run tests
         run: deno test -A
 
-        fix:
+        fix: agent
         agent-workflow-repo/
 ├── .github/
 │   └── workflows/
