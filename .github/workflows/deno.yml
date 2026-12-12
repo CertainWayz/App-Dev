@@ -62,7 +62,7 @@ jobs:
 ├── .env.example                  # Template for API keys (never commit .env)
 ├── .gitignore
 ├── requirements.txt
-└── README.md                     # Architecture overview and setup steps
+└── README.md   feat:                  # Architecture overview and setup steps
 chore: initialize agent workflow repository structure
 
 - Add directory layout for agents, tools, workflows, and prompts
