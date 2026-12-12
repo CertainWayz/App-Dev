@@ -1,0 +1,66 @@
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+
+# This workflow will install Deno then run `deno lint` and `deno test`.
+# For more information see: https://github.com/denoland/setup-deno
+
+name: Deno
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup repo
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        # uses: denoland/setup-deno@v1
+        uses: denoland/setup-deno@61fe2df320078202e33d7d5ad347e7dcfa0e8f31  # v1.1.2
+        with:
+          deno-version: v1.x
+
+      # Uncomment this step to verify the use of 'deno fmt' on each commit.
+      # - name: Verify formatting
+      #   run: deno fmt --check
+
+      - name: Run linter
+        run: deno lint
+
+      - name: Run tests
+        run: deno test -A
+        agent-workflow-repo/
+├── .github/
+│   └── workflows/
+│       └── eval-agents.yml       # CI/CD pipeline to test agent accuracy on PRs
+├── agents/
+│   ├── orchestrator.py           # Main router/supervisor agent
+│   ├── research_agent.py         # Specialized worker for data gathering
+│   └── writer_agent.py           # Specialized worker for formatting outputs
+├── tools/
+│   ├── mcp_servers.json          # Model Context Protocol (MCP) tool definitions
+│   └── custom_tools.py           # Python functions (APIs, database queries)
+├── workflows/
+│   ├── sequential_pipeline.py    # Linear step-by-step agent execution
+│   └── human_in_the_loop.py      # Approval gates before external actions
+├── prompts/
+│   ├── orchestrator_v1.md        # Versioned system prompts
+│   └── researcher_v1.md
+├── tests/
+│   └── test_workflows.py         # Unit and trajectory evaluations
+├── .env.example                  # Template for API keys (never commit .env)
+├── .gitignore
+├── requirements.txt
+└── README.md                     # Architecture overview and setup steps
+
