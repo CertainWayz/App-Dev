@@ -10,10 +10,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Language
@@ -33,8 +35,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -53,8 +57,12 @@ import com.example.data.firebase.WalkerRepository
 import com.example.data.model.UiState
 import com.example.network.NetworkMonitor
 import com.example.notifications.MessageNotificationHelper
+import com.example.share.ShareHelper
 import com.example.viewmodel.WalkerViewModel
 import com.google.firebase.auth.FirebaseUser
+
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 private data class NavTab(
     val labelRes: Int,
@@ -67,13 +75,17 @@ private val NAV_TABS = listOf(
     NavTab(R.string.nav_portals, Icons.Rounded.Language, Icons.Outlined.Language, "nav_portals"),
     NavTab(R.string.nav_messages, Icons.Rounded.Mail, Icons.Outlined.MailOutline, "nav_messages"),
     NavTab(R.string.nav_vault, Icons.Rounded.Folder, Icons.Outlined.FolderCopy, "nav_vault"),
+    NavTab(R.string.nav_dev_studio, Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_dev_studio"),
     NavTab(R.string.nav_sync, Icons.Rounded.CloudDone, Icons.Outlined.CloudQueue, "nav_sync"),
 )
+
+private const val WEBSITE_ONLY_MODE = true
 
 @Composable
 fun WalkerAppShell(
     user: FirebaseUser,
     initialTab: Int = 0,
+    initialUrl: String? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -102,20 +114,30 @@ fun WalkerAppShell(
 
     LaunchedEffect(user.uid) {
         viewModel.syncUserProfile(user)
-        if (initialTab in NAV_TABS.indices) {
+        if (!WEBSITE_ONLY_MODE && initialTab in NAV_TABS.indices) {
             viewModel.selectTab(initialTab)
+        }
+    }
+
+    LaunchedEffect(initialUrl) {
+        ShareHelper.parseAllowedWalkerUrl(initialUrl)?.let { (portal, safeUrl) ->
+            viewModel.selectPortal(portal, safeUrl)
         }
     }
 
     LaunchedEffect(viewModel) {
         viewModel.snackbarEvents.collect { msg ->
-            snackbarHostState.showSnackbar(msg)
+            if (!WEBSITE_ONLY_MODE) {
+                snackbarHostState.showSnackbar(msg)
+            }
         }
     }
 
     LaunchedEffect(viewModel) {
         viewModel.newMessageAlerts.collect { message ->
-            MessageNotificationHelper.showMessageAlert(context, message)
+            if (!WEBSITE_ONLY_MODE) {
+                MessageNotificationHelper.showMessageAlert(context, message)
+            }
         }
     }
 
@@ -131,6 +153,7 @@ fun WalkerAppShell(
     val unreadCount = remember(messagesState) {
         (messagesState as? UiState.Success)?.data?.items?.count { !it.readFlag } ?: 0
     }
+    var showBigQuery by remember { mutableStateOf(false) }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= 600.dp
@@ -139,7 +162,7 @@ fun WalkerAppShell(
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
-                if (!useRail) {
+                if (!WEBSITE_ONLY_MODE && !useRail && !showBigQuery) {
                     NavigationBar(
                         windowInsets = WindowInsets.navigationBars,
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -169,7 +192,7 @@ fun WalkerAppShell(
                     .fillMaxSize()
                     .padding(innerPadding),
             ) {
-                if (useRail) {
+                if (!WEBSITE_ONLY_MODE && useRail && !showBigQuery) {
                     NavigationRail(
                         modifier = Modifier.fillMaxHeight(),
                         containerColor = MaterialTheme.colorScheme.surface,
@@ -194,8 +217,8 @@ fun WalkerAppShell(
                 }
 
                 Box(modifier = Modifier.weight(1f).fillMaxSize()) {
-                    when (selectedTab) {
-                        0 -> PortalsScreen(
+                    if (WEBSITE_ONLY_MODE) {
+                        PortalsScreen(
                             activePortal = activePortal,
                             targetUrl = portalTargetUrl,
                             isOnline = isOnline,
@@ -207,20 +230,16 @@ fun WalkerAppShell(
                             onTogglePin = { bm -> viewModel.toggleBookmarkPin(bm) },
                             onDeleteBookmark = { id -> viewModel.deleteBookmark(id) },
                             onOpenBookmark = { bm -> viewModel.openBookmarkInPortal(bm) },
-                        )
-                        1 -> MessagesScreen(
-                            messagesState = messagesState,
-                            isOnline = isOnline,
-                            onSendMessage = { ch, body, prio, sender, alert ->
-                                viewModel.sendMessage(ch, body, prio, sender, alert)
+                            websiteOnlyMode = true,
+                            onSignOut = {
+                                signOut(credentialManager, scope)
                             },
-                            onToggleRead = { msg, read -> viewModel.markMessageRead(msg, read) },
-                            onDeleteMessage = { id -> viewModel.deleteMessage(id) },
                         )
-                        2 -> VaultScreen(
-                            vaultState = vaultState,
+                    } else if (showBigQuery) {
+                        BigQueryScreen(
                             isOnline = isOnline,
-                            onAddVaultItem = { title, target, category, mime, size, sha, notes, preview, locked ->
+                            onBack = { showBigQuery = false },
+                            onSaveToVault = { title, target, category, mime, size, sha, notes, preview, locked ->
                                 viewModel.addVaultItem(
                                     title,
                                     target,
@@ -233,24 +252,93 @@ fun WalkerAppShell(
                                     locked,
                                 )
                             },
-                            onToggleLock = { item -> viewModel.toggleVaultLock(item) },
-                            onDeleteItem = { id -> viewModel.deleteVaultItem(id) },
-                        )
-                        else -> SettingsScreen(
-                            user = user,
-                            profileState = profileState,
-                            isOnline = isOnline,
-                            onUpdatePreferences = { enabled, portal ->
-                                viewModel.updatePreferences(enabled, portal)
-                            },
-                            onOpenPortal = { portal ->
-                                viewModel.selectPortal(portal)
-                                viewModel.selectTab(0)
-                            },
-                            onSignOut = {
-                                signOut(credentialManager, scope)
+                            onShowFeedback = { msg ->
+                                scope.launch { snackbarHostState.showSnackbar(msg) }
                             },
                         )
+                    } else {
+                        when (selectedTab) {
+                            0 -> PortalsScreen(
+                                activePortal = activePortal,
+                                targetUrl = portalTargetUrl,
+                                isOnline = isOnline,
+                                bookmarksState = bookmarksState,
+                                onSelectPortal = { portal -> viewModel.selectPortal(portal) },
+                                onAddBookmark = { title, url, portal, note ->
+                                    viewModel.addBookmark(title, url, portal, note)
+                                },
+                                onTogglePin = { bm -> viewModel.toggleBookmarkPin(bm) },
+                                onDeleteBookmark = { id -> viewModel.deleteBookmark(id) },
+                                onOpenBookmark = { bm -> viewModel.openBookmarkInPortal(bm) },
+                            )
+                            1 -> MessagesScreen(
+                                messagesState = messagesState,
+                                isOnline = isOnline,
+                                onSendMessage = { ch, body, prio, sender, alert ->
+                                    viewModel.sendMessage(ch, body, prio, sender, alert)
+                                },
+                                onToggleRead = { msg, read -> viewModel.markMessageRead(msg, read) },
+                                onDeleteMessage = { id -> viewModel.deleteMessage(id) },
+                            )
+                            2 -> VaultScreen(
+                                vaultState = vaultState,
+                                isOnline = isOnline,
+                                onAddVaultItem = { title, target, category, mime, size, sha, notes, preview, locked ->
+                                    viewModel.addVaultItem(
+                                        title,
+                                        target,
+                                        category,
+                                        mime,
+                                        size,
+                                        sha,
+                                        notes,
+                                        preview,
+                                        locked,
+                                    )
+                                },
+                                onToggleLock = { item -> viewModel.toggleVaultLock(item) },
+                                onDeleteItem = { id -> viewModel.deleteVaultItem(id) },
+                            )
+                            3 -> AiDevScreen(
+                                isOnline = isOnline,
+                                onSaveToVault = { title, target, category, mime, size, sha, notes, preview, locked ->
+                                    viewModel.addVaultItem(
+                                        title,
+                                        target,
+                                        category,
+                                        mime,
+                                        size,
+                                        sha,
+                                        notes,
+                                        preview,
+                                        locked,
+                                    )
+                                },
+                                onShareToMessages = { channel, body, priority ->
+                                    viewModel.sendMessage(channel, body, priority, "AI Dev Studio", false)
+                                },
+                                onOpenBigQuery = { showBigQuery = true },
+                                onShowFeedback = { msg ->
+                                    scope.launch { snackbarHostState.showSnackbar(msg) }
+                                },
+                            )
+                            else -> SettingsScreen(
+                                user = user,
+                                profileState = profileState,
+                                isOnline = isOnline,
+                                onUpdatePreferences = { enabled, portal ->
+                                    viewModel.updatePreferences(enabled, portal)
+                                },
+                                onOpenPortal = { portal ->
+                                    viewModel.selectPortal(portal)
+                                    viewModel.selectTab(0)
+                                },
+                                onOpenBigQuery = { showBigQuery = true },
+                                onSignOut = {
+                                    signOut(credentialManager, scope)
+                                },
+                            )
+                        }
                     }
                 }
             }

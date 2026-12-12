@@ -1,14 +1,15 @@
 <resources>
     <string name="app_name">WalkerEntNet</string>
-    <string name="auth_headline">WalkerEntNet Hub</string>
-    <string name="auth_subheadline">Unified web portals, real-time synced messages, and encrypted vault access for walkerentnet.com and walkerentnet.blog.</string>
+    <string name="auth_headline">WalkerEntNet</string>
+    <string name="auth_subheadline">Sign in to view the official WalkerEntNet websites in a dedicated mobile browser.</string>
     <string name="auth_sign_in_button">Sign in with Google</string>
-    <string name="auth_feature_portals">Live Portals: walkerentnet.com &amp; walkerentnet.blog</string>
-    <string name="auth_feature_sync">Real-time Firestore sync with offline-first cache</string>
-    <string name="auth_feature_alerts">Instant message alerts &amp; secure cloud vault</string>
+    <string name="auth_feature_portals">Main Portal: walkerentnet.com</string>
+    <string name="auth_feature_sync">Official Blog: walkerentnet.blog</string>
+    <string name="auth_feature_alerts">Fast, clean full-screen mobile viewing</string>
     <string name="nav_portals">Portals</string>
     <string name="nav_messages">Messages</string>
     <string name="nav_vault">Vault</string>
+    <string name="nav_dev_studio">Dev AI</string>
     <string name="nav_sync">Sync</string>
     <string name="portal_main_label">walkerentnet.com</string>
     <string name="portal_blog_label">walkerentnet.blog</string>
@@ -21,4 +22,22 @@
     <string name="vault_empty_title">Your Cloud Vault is Ready</string>
     <string name="vault_empty_desc">Pick photos, documents, or create synced config notes for walkerentnet.com and walkerentnet.blog.</string>
     <string name="sign_out">Sign Out</string>
+    <string name="bigquery_title">BigQuery Sandbox</string>
+    <string name="bigquery_subtitle">OAuth read-only explorer with 10 MB query cap</string>
+    <string name="bigquery_authorize_cta">Authorize BigQuery (OAuth)</string>
+    <string name="bigquery_dry_run_cta">Estimate Cost (Dry Run)</string>
+    <string name="bigquery_run_query_cta">Run Query (10 MB Cap)</string>
+    <string name="bigquery_open_cta">Open BigQuery Sandbox</string>
+    <string name="share_website_cta">Share</string>
+    <string name="share_app_cta">Share WalkerEntNet</string>
+    <string name="share_chooser_title">Share via</string>
+    <string name="age_gate_badge">18+ Age-Restricted Access</string>
+    <string name="age_gate_title">Verify Your Age</string>
+    <string name="age_gate_subtitle">WalkerEntNet is available only to users aged 18 or older. Enter your date of birth to continue.</string>
+    <string name="age_dob_label">Date of Birth</string>
+    <string name="age_verify_cta">Verify Age &amp; Continue</string>
+    <string name="age_restricted_title">Access Restricted (18+ Only)</string>
+    <string name="age_restricted_desc">You must be at least 18 years old to sign in or view content in WalkerEntNet.</string>
+    <string name="age_reenter_cta">Re-enter Date of Birth</string>
+    <string name="age_privacy_note">Your birth date is checked only on this device to verify eligibility and is not uploaded or shared.</string>
 </resources>

@@ -21,16 +21,19 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.RssFeed
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,17 +46,22 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.auth.GoogleSignInButton
+import com.example.share.ShareHelper
 
 @Composable
 fun AuthScreen(
     onAuthSuccess: () -> Unit,
+    onResetAgeVerification: (() -> Unit)? = null,
 ) {
+    val context = LocalContext.current
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Box(
@@ -147,17 +155,17 @@ fun AuthScreen(
                 ) {
                     FeatureRow(
                         icon = Icons.Rounded.Language,
-                        title = "Unified Web Portals",
+                        title = "WalkerEntNet Main Website",
                         subtitle = stringResource(R.string.auth_feature_portals),
                     )
                     FeatureRow(
-                        icon = Icons.Rounded.CloudSync,
-                        title = "Offline-First Cloud Sync",
+                        icon = Icons.Rounded.RssFeed,
+                        title = "WalkerEntNet Blog",
                         subtitle = stringResource(R.string.auth_feature_sync),
                     )
                     FeatureRow(
-                        icon = Icons.Rounded.NotificationsActive,
-                        title = "Instant Alerts & Cloud Vault",
+                        icon = Icons.Rounded.Public,
+                        title = "Dedicated Web Viewer",
                         subtitle = stringResource(R.string.auth_feature_alerts),
                     )
                 }
@@ -197,6 +205,37 @@ fun AuthScreen(
                 },
                 onAuthError = { msg -> errorMessage = msg },
             )
+
+            OutlinedButton(
+                onClick = { ShareHelper.shareWalkerApp(context) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .testTag("auth_share_app_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Share,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(stringResource(R.string.share_app_cta))
+            }
+
+            if (onResetAgeVerification != null) {
+                TextButton(
+                    onClick = onResetAgeVerification,
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .testTag("auth_reset_age_button"),
+                ) {
+                    Text(
+                        text = "18+ Verified • Update Birth Date",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }

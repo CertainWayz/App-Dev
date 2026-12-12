@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.Bookmarks
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RssFeed
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -75,13 +77,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.R
 import com.example.data.model.PortalBookmark
 import com.example.data.model.PortalType
 import com.example.data.model.SyncedList
 import com.example.data.model.UiState
+import com.example.share.ShareHelper
 import com.example.ui.theme.AmberOffline
 import com.example.ui.theme.EmeraldSync
 
@@ -98,6 +103,8 @@ fun PortalsScreen(
     onTogglePin: (PortalBookmark) -> Unit,
     onDeleteBookmark: (String) -> Unit,
     onOpenBookmark: (PortalBookmark) -> Unit,
+    websiteOnlyMode: Boolean = false,
+    onSignOut: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -157,11 +164,24 @@ fun PortalsScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    SyncStatusBadge(
-                        isOnline = isOnline,
-                        hasPendingWrites = (bookmarksState as? UiState.Success)?.data?.hasPendingWrites == true,
-                    )
+                    if (!websiteOnlyMode) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        SyncStatusBadge(
+                            isOnline = isOnline,
+                            hasPendingWrites = (bookmarksState as? UiState.Success)?.data?.hasPendingWrites == true,
+                        )
+                    } else if (onSignOut != null) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = onSignOut,
+                            modifier = Modifier.testTag("portal_sign_out_button"),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                contentDescription = "Sign out",
+                            )
+                        }
+                    }
                 }
 
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
@@ -233,22 +253,39 @@ fun PortalsScreen(
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilledTonalIconButton(
-                            onClick = { showAddBookmarkDialog = true },
-                            modifier = Modifier.testTag("pin_bookmark_button"),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.BookmarkAdd,
-                                contentDescription = "Save bookmark",
-                            )
+                        if (!websiteOnlyMode) {
+                            FilledTonalIconButton(
+                                onClick = { showAddBookmarkDialog = true },
+                                modifier = Modifier.testTag("pin_bookmark_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.BookmarkAdd,
+                                    contentDescription = "Save bookmark",
+                                )
+                            }
+                            FilledTonalIconButton(
+                                onClick = { showBookmarksSheet = true },
+                                modifier = Modifier.testTag("open_bookmarks_sheet_button"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Bookmarks,
+                                    contentDescription = "Saved bookmarks",
+                                )
+                            }
                         }
                         FilledTonalIconButton(
-                            onClick = { showBookmarksSheet = true },
-                            modifier = Modifier.testTag("open_bookmarks_sheet_button"),
+                            onClick = {
+                                ShareHelper.shareWalkerPage(
+                                    context = context,
+                                    title = currentPageTitle,
+                                    url = currentUrl,
+                                )
+                            },
+                            modifier = Modifier.testTag("share_page_button"),
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Bookmarks,
-                                contentDescription = "Saved bookmarks",
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.share_website_cta),
                             )
                         }
                         FilledTonalIconButton(
@@ -390,8 +427,10 @@ fun PortalsScreen(
                             ) {
                                 Text("Retry")
                             }
-                            OutlinedButton(onClick = { showBookmarksSheet = true }) {
-                                Text("Saved Links")
+                            if (!websiteOnlyMode) {
+                                OutlinedButton(onClick = { showBookmarksSheet = true }) {
+                                    Text("Saved Links")
+                                }
                             }
                         }
                     }

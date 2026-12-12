@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
     <string name="firestore_database_id" translatable="false">ai-studio-android-walkeren-190b3e88-1f2b-4874-a5f2-fcd3fb25c0a2</string>
+    <string name="recaptcha_site_key" translatable="false">6LcghUUuAAAAAFzN92jwyHUIZiVs2V_awSlWOj-L</string>
 </resources>
